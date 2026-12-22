@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Little Planner</title>
+<style>
+:root {
+  --pink:#f5dce8;
+  --purple:#e9e1f4;
+  --cream:#fffaf5;
+  --dark:#514454;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--cream);color:var(--dark);
+ font-family:Arial,sans-serif;
+}
+header{
+ background:linear-gradient(120deg,#f5dce8,#e9e1f4);
+ padding:30px 20px;text-align:center;
+}
+header h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}
+header p{margin:0}
+nav{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:8px;padding:15px;background:white;
+ position:sticky;top:0;z-index:2;
+}
+button{
+ border:0;border-radius:12px;padding:11px 16px;
+ background:#eadce9;color:var(--dark);
+ cursor:pointer;font-weight:bold;
+}
+button.active,button.primary{background:#b98ba9;color:white}
+main{max-width:850px;margin:25px auto;padding:0 16px}
+.panel{
+ background:white;border-radius:18px;padding:22px;
+ margin-bottom:18px;box-shadow:0 3px 15px #73546b12;
+}
+h2{font-family:Georgia,serif}
+input,textarea,select{
+ width:100%;padding:12px;margin:7px 0 14px;
+ border:1px solid #e6d8e4;border-radius:10px;
+ font:inherit;background:#fffdfd;color:var(--dark);
+}
+textarea{min-height:100px;resize:vertical}
+label{font-size:14px;font-weight:bold}
+.entry{
+ padding:15px;background:#fff8fb;border-radius:12px;
+ margin:12px 0;border:1px solid #f0e5ed;
+}
+.entry h3{margin:0 0 7px}
+.entry small{color:#987e92}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry button{margin:4px 4px 0 0}
+.hidden{display:none!important}
+.empty{text-align:center;padding:25px;color:#9a8495}
+footer{text-align:center;padding:25px;color:#987e92;font-size:13px}
+.stat{display:inline-block;background:#fff8fb;padding:15px;
+border-radius:13px;margin:5px;min-width:110px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>♡ My Little Planner ♡</h1>
+<p>Dream it. Plan it. Do it.</p>
+<p id="today"></p>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('plans',this)">My Plans</button>
+<button onclick="show('goals',this)">My Goals</button>
+<button onclick="show('tasks',this)">To-do List</button>
+<button onclick="show('notes',this)">My Notes</button>
+<button onclick="show('dreams',this)">Future Dreams</button>
+</nav>
+
+<main>
+<section id="home" class="page">
+<div class="panel">
+<h2>Welcome to your little space ♡</h2>
+<p>A place for all your plans, dreams, ideas and happy moments.</p>
+<div class="stat">📝<br><b id="planCount">0</b><br>Plans</div>
+<div class="stat">🌷<br><b id="goalCount">0</b><br>Goals</div>
+<div class="stat">✓<br><b id="taskCount">0</b><br>Tasks</div>
+</div>
+<div class="panel">
+<h2>A little reminder</h2>
+<p>You don't have to do everything at once. Small steps count too. ♡</p>
+</div>
+</section>
+
+<section id="plans" class="page hidden">
+<div class="panel">
+<h2>📝 My Plans</h2>
+<form onsubmit="add(event,'plans')">
+<label>Plan title</label>
+<input id="plansTitle" required placeholder="What are you planning?">
+<label>Date</label>
+<input id="plansDate" type="date">
+<label>Details</label>
+<textarea id="plansDetails" placeholder="Write your plans here..."></textarea>
+<button class="primary">Save my plan ♡</button>
+</form>
+</div>
+<div class="panel"><h2>Saved Plans</h2><div id="plansList"></div></div>
+</section>
+
+<section id="goals" class="page hidden">
+<div class="panel">
+<h2>🎯 My Goals</h2>
+<form onsubmit="add(event,'goals')">
+<label>My goal</label>
+<input id="goalsTitle" required placeholder="What would you like to achieve?">
+<label>Target date</label>
+<input id="goalsDate" type="date">
+<label>My steps</label>
+<textarea id="goalsDetails" placeholder="How will you achieve it?"></textarea>
+<button class="primary">Save my goal ♡</button>
+</form>
+</div>
+<div class="panel"><h2>My Saved Goals</h2><div id="goalsList"></div></div>
+</section>
+
+<section id="tasks" class="page hidden">
+<div class="panel">
+<h2>✓ My To-do List</h2>
+<form onsubmit="add(event,'tasks')">
+<label>Task</label>
+<input id="tasksTitle" required placeholder="What needs doing?">
+<label>Due date</label>
+<input id="tasksDate" type="date">
+<button class="primary">Add task ♡</button>
+</form>
+</div>
+<div class="panel"><h2>My Tasks</h2><div id="tasksList"></div></div>
+</section>
+
+<section id="notes" class="page hidden">
+<div class="panel">
+<h2>💌 My Notes</h2>
+<form onsubmit="add(event,'notes')">
+<label>Note title</label>
+<input id="notesTitle" required placeholder="Give your note a title">
+<label>Your thoughts</label>
+<textarea id="notesDetails" placeholder="Write anything you like..."></textarea>
+<button class="primary">Save note ♡</button>
+</form>
+</div>
+<div class="panel"><h2>Saved Notes</h2><div id="notesList"></div></div>
+</section>
+
+<section id="dreams" class="page hidden">
+<div class="panel">
+<h2>✈️ My Future Dreams</h2>
+<form onsubmit="add(event,'dreams')">
+<label>My dream</label>
+<input id="dreamsTitle" required placeholder="Somewhere I'd love to go or something I'd love to do">
+<label>Details</label>
+<textarea id="dreamsDetails" placeholder="Describe your dream..."></textarea>
+<button class="primary">Save my dream ♡</button>
+</form>
+</div>
+<div class="panel"><h2>My Dream List</h2><div id="dreamsList"></div></div>
+</section>
+
+<div class="panel">
+<h2>💗 Keep a backup</h2>
+<p>Download a copy of all your planner entries to keep them safe.</p>
+<button class="primary" onclick="backup()">Download my backup</button>
+</div>
+</main>
+<footer>Made with love ♡ My Little Planner</footer>
+
+<script>
+const types=['plans','goals','tasks','notes','dreams'];
+let data={};
+try {
+ data=JSON.parse(localStorage.getItem('littlePlannerData')||'{}');
+} catch(e) { data={}; }
+types.forEach(t=>{if(!Array.isArray(data[t]))data[t]=[]});
+
+function save(){
+ localStorage.setItem('littlePlannerData',JSON.stringify(data));
+ render();
+}
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+function add(e,type){
+ e.preventDefault();
+ const title=document.getElementById(type+'Title').value.trim();
+ const date=document.getElementById(type+'Date')?.value||'';
+ const details=document.getElementById(type+'Details')?.value.trim()||'';
+ if(!title)return;
+ data[type].unshift({id:Date.now()+Math.random(),title,date,details,done:false});
+ e.target.reset();
+ save();
+}
+function remove(type,id){
+ if(confirm('Are you sure you want to delete this?')){
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();
+ }
+}
+function toggle(id){
+ const item=data.tasks.find(x=>x.id===id);
+ if(item){item.done=!item.done;save();}
+}
+function render(){
+ types.forEach(type=>{
+ const list=document.getElementById(type+'List');
+ if(!data[type].length){
+ list.innerHTML='<div class="empty">Nothing saved here yet ♡</div>';
+ }else{
+ list.replaceChildren();
+ data[type].forEach(item=>{
+ const box=document.createElement('div');
+ box.className='entry';
+ const heading=document.createElement('h3');
+ heading.textContent=item.title;
+ if(item.done)heading.style.textDecoration='line-through';
+ box.appendChild(heading);
+ if(item.date){
+ const date=document.createElement('small');
+ date.textContent='📅 '+item.date;
+ box.appendChild(date);
+ }
+ if(item.details){
+ const p=document.createElement('p');
+ p.textContent=item.details;
+ box.appendChild(p);
+ }
+ if(type==='tasks'){
+ const tick=document.createElement('button');
+ tick.textContent=item.done?'Undo':'✓ Complete';
+ tick.onclick=()=>toggle(item.id);
+ box.appendChild(tick);
+ }
+ const del=document.createElement('button');
+ del.textContent='Delete';
+ del.onclick=()=>remove(type,item.id);
+ box.appendChild(del);
+ list.appendChild(box);
+ });
+ }
+ });
+ document.getElementById('planCount').textContent=data.plans.length;
+ document.getElementById('goalCount').textContent=data.goals.length;
+ document.getElementById('taskCount').textContent=data.tasks.length;
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='my-little-planner-backup.json';
+ a.click();URL.revokeObjectURL(url);
+}
+document.getElementById('today').textContent=
+ new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+render();
+</script>
+</body>
+</html>
