@@ -64,6 +64,15 @@ border-radius:13px;margin:5px;min-width:110px;text-align:center}
 </style>
 </head>
 <body>
+  <div id="loginBox" style="max-width:400px;margin:40px auto;padding:25px;background:#fff0f6;border-radius:18px;text-align:center;color:#514454">
+  <h2>♡ My Little Planner ♡</h2>
+  <p>Sign in to access your plans</p>
+  <input id="email" type="email" placeholder="Your email address" style="width:100%;padding:12px;margin:8px 0">
+  <input id="password" type="password" placeholder="Create or enter password" style="width:100%;padding:12px;margin:8px 0">
+  <button onclick="signUp()">Create account</button>
+  <button onclick="signIn()">Sign in</button>
+  <p id="loginMessage"></p>
+</div>
 <header>
 <h1>♡ My Little Planner ♡</h1>
 <p>Dream it. Plan it. Do it.</p>
@@ -184,9 +193,36 @@ try {
 } catch(e) { data={}; }
 types.forEach(t=>{if(!Array.isArray(data[t]))data[t]=[]});
 
-function save(){
- localStorage.setItem('littlePlannerData',JSON.stringify(data));
- render();
+async function save(){
+  localStorage.setItem('littlePlannerData',JSON.stringify(data));
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    render();
+    return;
+  }
+
+  for (const category of types) {
+    for (const item of data[category]) {
+      const { error } = await supabaseClient
+        .from('planner_entries')
+        .upsert({
+          id: item.cloudId || crypto.randomUUID(),
+          user_id: user.id,
+          category: category,
+          title: item.title,
+          entry_date: item.date || null,
+          details: item.details || '',
+          completed: item.done || false
+        });
+
+      if (error) console.error('Cloud save failed:', error.message);
+    }
+  }
+
+  render();
 }
 function show(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
@@ -266,9 +302,89 @@ function backup(){
 document.getElementById('today').textContent=
  new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 render();
+  async function loadCloudPlans(){
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) return;
+
+  const { data: entries, error } = await supabaseClient
+    .from('planner_entries')
+    .select('*')
+    .eq('user_id', user.id);
+
+  if (error) {
+    console.error('Could not load plans:', error.message);
+    return;
+  }
+
+  types.forEach(category => {
+    data[category] = [];
+  });
+
+  entries.forEach(entry => {
+    if (!types.includes(entry.category)) return;
+
+    data[entry.category].push({
+      id: entry.id,
+      cloudId: entry.id,
+      title: entry.title,
+      date: entry.entry_date || '',
+      details: entry.details || '',
+      done: entry.completed || false
+    });
+  });
+
+  localStorage.setItem('littlePlannerData', JSON.stringify(data));
+  render();
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  const loginBox = document.getElementById('loginBox');
+  if (session) {
+    loginBox.style.display = 'none';
+    loadCloudPlans();
+  } else {
+    loginBox.style.display = 'block';
+  }
+});
   
 const SUPABASE_URL = "https://jiptmwlkxcfjyqdcmdmn.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_I8bQdRt0PYp5ZsksMBTy-w_iU2zRs3A";
+  const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function signUp() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const message = document.getElementById('loginMessage');
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'Account created! Check your email to confirm.';
+}
+
+async function signIn() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const message = document.getElementById('loginMessage');
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'Signed in successfully!';
+}
 
 
 </script>
